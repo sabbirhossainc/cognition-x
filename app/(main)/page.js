@@ -3,7 +3,7 @@ import PromptSuggestions from "@/components/homepage/PromptSuggestions";
 
 const HomePage = () => {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8">
+    <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto max-h-[calc(100vh-160px)]">
       <Avatar />
 
       <h1 className="text-4xl font-instrument font-semibold text-gray-800 mb-2">

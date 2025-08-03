@@ -1,91 +1,111 @@
- 
+"use client";
+
+import { ChatContext } from "@/contexts";
+import { formatTime } from "@/utils";
+import { useContext } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+
 const ChatContent = () => {
+  const { messages, isLoading } = useContext(ChatContext);
+
   return (
-    <div className="flex-1 flex flex-col p-8 overflow-y-auto space-y-6">
-        {/* <!-- Human Message --> */}
-        <div className="flex items-start space-x-3">
-          <div
-            className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-            H
-          </div>
-          <div className="flex-1">
-            <div className="bg-gray-100 rounded-2xl px-4 py-3 max-w-3xl">
-              <p className="text-gray-800">What&apos;s the difference between machine learning and artificial intelligence?</p>
+    <div className="flex-1 flex flex-col p-8 overflow-y-auto space-y-6 max-h-[calc(100vh-120px)]">
+      {messages?.map((msg) => (
+        <div
+          key={msg._id}
+          className={`p-2 rounded max-w-lg ${
+            msg.role === "user" ? "self-end" : "self-start"
+          }`}
+        >
+          {msg.role === "user" && (
+            <HumanMessage text={msg.content} createdAt={msg.createdAt} />
+          )}
+          {msg.role === "model" && (
+            <AiResponse text={msg.content} createdAt={msg.createdAt} />
+          )}
+        </div>
+      ))}
+      {isLoading && (
+        <div className="flex items-start space-x-3 mb-4">
+          <AiAvatar />
+          <div className="w-auto">
+            <div className="bg-white border border-gray-200 text-gray-800 rounded-2xl px-4 py-3 max-w-3xl">
+              <p>Thinking...</p>
             </div>
-            <span className="text-xs text-gray-500 mt-1 block">2:34 PM</span>
           </div>
         </div>
+      )}
+    </div>
+  );
+};
 
-        {/* <!-- AI Response --> */}
-        <div className="flex items-start space-x-3">
-          <div
-            className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-            AI
-          </div>
-          <div className="flex-1">
-            <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 max-w-3xl">
-              <p className="text-gray-800 mb-3">Great question! Here&apos;s the key difference:</p>
-              <p className="text-gray-800 mb-3"><strong>Artificial Intelligence (AI)</strong> is the broader concept of
-                creating machines that can perform tasks that typically require human intelligence. It&apos;s like the
-                umbrella term.</p>
-              <p className="text-gray-800"><strong>Machine Learning (ML)</strong> is a subset of AI that focuses on
-                algorithms that can learn and improve from data without being explicitly programmed for every scenario.
-              </p>
+export default ChatContent;
 
-            </div>
-            <span className="text-xs text-gray-500 mt-1 block">2:35 PM</span>
-          </div>
+const HumanMessage = ({ text, createdAt }) => {
+  const time = formatTime(createdAt);
+
+  return (
+    <div className="flex items-start space-x-3">
+      <div className="flex-1">
+        <div className="bg-gray-100 rounded-2xl px-4 py-3 max-w-3xl">
+          <p className="text-gray-800">{text}</p>
         </div>
-
-        {/* <!-- Human Follow-up --> */}
-        <div className="flex items-start space-x-3">
-          <div
-            className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-            H
-          </div>
-          <div className="flex-1">
-            <div className="bg-gray-100 rounded-2xl px-4 py-3 max-w-3xl">
-              <p className="text-gray-800">Can you give me some practical examples of each?</p>
-            </div>
-            <span className="text-xs text-gray-500 mt-1 block">2:36 PM</span>
-          </div>
-        </div>
-
-        {/* <!-- AI Response with Examples --> */}
-        <div className="flex items-start space-x-3">
-          <div
-            className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-            AI
-          </div>
-          <div className="flex-1">
-            <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 max-w-3xl">
-              <p className="text-gray-800 mb-3">Absolutely! Here are some practical examples:</p>
-
-              <div className="mb-4">
-                <h4 className="font-semibold text-gray-800 mb-2">🤖 AI Examples (broader applications):</h4>
-                <ul className="list-disc list-inside text-gray-700 space-y-1 ml-2">
-                  <li>Siri, Alexa (voice assistants)</li>
-                  <li>Chess-playing computers</li>
-                  <li>Autonomous vehicles</li>
-                  <li>Chatbots like me!</li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="font-semibold text-gray-800 mb-2">📊 Machine Learning Examples (data-driven learning):</h4>
-                <ul className="list-disc list-inside text-gray-700 space-y-1 ml-2">
-                  <li>Netflix movie recommendations</li>
-                  <li>Email spam detection</li>
-                  <li>Credit card fraud detection</li>
-                  <li>Image recognition in photos</li>
-                </ul>
-              </div>
-            </div>
-            <span className="text-xs text-gray-500 mt-1 block">2:37 PM</span>
-          </div>
-        </div>
+        <span className="text-right text-xs text-gray-500 mt-1 block">
+          {time}
+        </span>
       </div>
-  )
-}
+      <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+        H
+      </div>
+    </div>
+  );
+};
 
-export default ChatContent
+const AiResponse = ({ text, createdAt }) => {
+  const time = formatTime(createdAt);
+
+  const components = {
+    code({ node, inline, className, children, ...props }) {
+      const match = /language-(\w+)/.exec(className || "");
+      return !inline && match ? (
+        <SyntaxHighlighter
+          style={oneDark}
+          language={match[1]}
+          PreTag="div"
+          {...props}
+        >
+          {String(children).replace(/\n$/, "")}
+        </SyntaxHighlighter>
+      ) : (
+        <code className={className} {...props}>
+          {children}
+        </code>
+      );
+    },
+  };
+
+  return (
+    <div className="flex items-start space-x-3">
+      <AiAvatar />
+      <div className="flex-1">
+        <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 max-w-3xl">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+            {text}
+          </ReactMarkdown>
+        </div>
+        <span className="text-xs text-gray-500 mt-1 block">{time}</span>
+      </div>
+    </div>
+  );
+};
+
+const AiAvatar = () => {
+  return (
+    <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+      AI
+    </div>
+  );
+};
