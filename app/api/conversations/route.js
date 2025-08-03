@@ -1,10 +1,7 @@
-import { connectToDB } from '@/lib/db';
 import Conversation from '@/models/Conversation';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
-  await connectToDB();
-
   try {
     const conversations = await Conversation.find().sort({ updatedAt: -1 });
     return NextResponse.json(conversations);
@@ -17,7 +14,6 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  await connectToDB();
   const { title } = await request.json();
 
   try {

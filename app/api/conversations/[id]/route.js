@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/db";
 import Conversation from "@/models/Conversation";
 import Message from "@/models/Message";
 
 export async function GET(request, { params }) {
-  await connectToDB();
   const { id } = params;
 
   try {
@@ -22,7 +20,6 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
-  await connectToDB();
   const { id } = params;
   const { title } = await request.json();
 
@@ -42,7 +39,6 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  await connectToDB();
   const { id } = params;
 
   try {

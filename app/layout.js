@@ -1,6 +1,7 @@
 import ChatProvider from "@/providers/ChatProvider";
-import "./globals.css";
+import "@/styles/globals.css";
 import localFont from "next/font/local";
+import { connectToDB } from "@/lib/db";
 
 const satoshi = localFont({
   src: [
@@ -39,7 +40,9 @@ export const metadata = {
   description: "Generate anything with ai",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  await connectToDB();
+
   return (
     <html lang="en">
       <body className={`font-satoshi antialiased`}>

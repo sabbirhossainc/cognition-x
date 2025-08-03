@@ -12,11 +12,11 @@ const ChatContent = () => {
   const { messages, isLoading } = useContext(ChatContext);
 
   return (
-    <div className="flex-1 flex flex-col p-8 overflow-y-auto space-y-6 max-h-[calc(100vh-120px)]">
+    <>
       {messages?.map((msg) => (
         <div
           key={msg._id}
-          className={`p-2 rounded max-w-lg ${
+          className={`p-2 rounded max-w-6xl ${
             msg.role === "user" ? "self-end" : "self-start"
           }`}
         >
@@ -33,12 +33,12 @@ const ChatContent = () => {
           <AiAvatar />
           <div className="w-auto">
             <div className="bg-white border border-gray-200 text-gray-800 rounded-2xl px-4 py-3 max-w-3xl">
-              <p>Thinking...</p>
+              <p className="animate-pulse">Thinking...</p>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

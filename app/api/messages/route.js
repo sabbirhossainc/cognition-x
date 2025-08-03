@@ -1,11 +1,9 @@
-import { connectToDB } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { askGemini } from "@/lib/gemini";
 import Conversation from "@/models/Conversation";
 import Message from "@/models/Message";
 
 export async function POST(request) {
-  await connectToDB();
   const { conversationId, content, role } = await request.json();
 
   try {
