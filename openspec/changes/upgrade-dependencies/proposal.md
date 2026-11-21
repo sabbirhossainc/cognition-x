@@ -43,6 +43,7 @@ None. This is a dependency and tooling upgrade. The `chat-messaging` and `conver
 
 - **Manifests**: `package.json`, `package-lock.json`.
 - **Config**: `next.config.mjs`, `postcss.config.mjs`, `tailwind.config.js` (removed, folded into CSS), `.eslintrc.json` → `eslint.config.mjs`, `jsconfig.json` (left alone unless the upgrade requires it).
-- **Code**: `app/(main)/conversation/[conversationId]/page.js`, `app/api/conversations/[id]/route.js`, `lib/gemini.js`, `models/Conversation.js`, `styles/globals.css`, and Tailwind class names across `components/` and `app/`.
+- **Code**: `app/(main)/conversation/[conversationId]/page.js`, `app/api/conversations/[id]/route.js`, `lib/gemini.js`, `models/Conversation.js`, `styles/globals.css`, Tailwind class names across `components/` and `app/`, and the state handling in `providers/ChatProvider.js` and `components/common/InputArea.jsx` that the new react-hooks lint rules flag.
+- **Generated**: `AGENTS.md`, written by `next dev` in Next 16 and committed so the working tree stays clean.
 - **Docs**: `README.md` (Node version, lint command, project tree).
 - **Out of scope**: new features, a test suite, TypeScript, switching from axios to fetch, and pre-existing quirks the upgrade doesn't touch (for example the undefined `font-instrument` class, or the `inline` code prop that react-markdown 10 no longer passes). They can be separate changes.
