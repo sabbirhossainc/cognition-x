@@ -35,7 +35,7 @@ The project has no test runner. Verification uses `npm install`, `npm run lint`,
 
 ## 5. Remaining packages
 
-- [ ] 5.1 Upgrade `lucide-react` to ^1, `react-syntax-highlighter` to ^16, `axios` to the latest 1.x and `postcss` to the latest 8.5.x. Rename any icons that 1.x removed and fix the `oneDark` style import path if v16 moved it. Verify: `npm outdated` lists no direct dependency, `npm run build` succeeds, and on `npm run dev` every icon renders and a fenced code block in an AI reply is highlighted with the One Dark theme.
+- [x] 5.1 Upgrade `lucide-react` to ^1, `react-syntax-highlighter` to ^16, `axios` to the latest 1.x and `postcss` to the latest 8.5.x. Rename any icons that 1.x removed and fix the `oneDark` style import path if v16 moved it. Verify: `npm outdated` lists no direct dependency, `npm run build` succeeds, and on `npm run dev` every icon renders and a fenced code block in an AI reply is highlighted with the One Dark theme.
 
 ## 6. Docs and integration
 
