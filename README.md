@@ -46,8 +46,8 @@ npm install
 Add the following variables:
 
 ```bash
-GEMINI_API_KEY='AIzaSyDVF53HPF3x_R4ABEFGgE-246oHxoXWh0s'
-MONGODB_URI='mongodb+srv://chatOwner:kWzIKtYPmXP2C8G4@chatcluster0.fqzcogt.mongodb.net/?retryWrites=true&w=majority&appName=ChatCluster0'
+GEMINI_API_KEY='your-gemini-api-key'
+MONGODB_URI='mongodb+srv://<user>:<password>@<cluster-host>/?retryWrites=true&w=majority'
 ```
 
 ### Step 4: Run the application locally
