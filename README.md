@@ -48,6 +48,8 @@ Add the following variables:
 ```bash
 GEMINI_API_KEY='your-gemini-api-key'
 MONGODB_URI='mongodb+srv://<user>:<password>@<cluster-host>/?retryWrites=true&w=majority'
+# Optional: Gemini model to use (default: gemini-3.1-flash-lite)
+# GEMINI_MODEL='gemini-3.1-flash-lite'
 ```
 
 ### Step 4: Run the application locally
