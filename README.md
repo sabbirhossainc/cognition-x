@@ -95,7 +95,6 @@ conginition-x/
 │   │   └── ChatHeader.jsx
 │   ├── common
 │   │   ├── Conversations.jsx
-│   │   ├── Footer.jsx
 │   │   ├── Header.jsx
 │   │   ├── InputArea.jsx
 │   │   └── Sidebar.jsx

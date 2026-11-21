@@ -1,5 +1,4 @@
 import Conversations from "./Conversations";
-import Footer from "./Footer";
 import Header from "./Header";
 
 const Sidebar = () => {
@@ -9,7 +8,6 @@ const Sidebar = () => {
       <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
         <Conversations />
       </nav>
-      <Footer />
     </div>
   );
 };
