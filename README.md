@@ -22,7 +22,7 @@ This project implements a **Conversational Chat Application** similar to **ChatG
 
 ## Requirements
 
-- **Node.js** version >= 16.0.0
+- **Node.js** version >= 18.17.0
 
 ## Installation
 
@@ -58,8 +58,9 @@ To run the application in development mode:
 
 ```bash
 npm run dev
-This will start the development server at http://localhost:3000.
 ```
+
+This will start the development server at http://localhost:3000.
 
 ### Step 5: Access the application
 
@@ -72,51 +73,68 @@ http://localhost:3000
 ### Project structure
 
 ```bash
-conginition-x/
+cognition-x/
 ├── app/
 │   ├── (main)/
 │   │   ├── conversation/
-│   │   │   └── [conversationId]
-│   │   │    └── page.js
+│   │   │   └── [conversationId]/
+│   │   │       └── page.js
 │   │   ├── layout.js
-│   │   └── ppage.js
+│   │   └── page.js
 │   ├── api/
 │   │   ├── conversations/
-│   │   │   ├── [id]
-│   │   │   │    └── route.js
+│   │   │   ├── [id]/
+│   │   │   │   └── route.js
 │   │   │   └── route.js
 │   │   └── messages/
-│   │        └── route.js
+│   │       └── route.js
+│   ├── fonts/            # Satoshi font files
+│   ├── favicon.ico
 │   └── layout.js
+├── assets/
+│   └── logo.svg
 ├── components/
-│   ├── chat
+│   ├── chat/
 │   │   ├── AutoScrollContainer.jsx
 │   │   ├── ChatContent.jsx
 │   │   └── ChatHeader.jsx
-│   ├── common
+│   ├── common/
 │   │   ├── Conversations.jsx
+│   │   ├── ErrorNotice.jsx
 │   │   ├── Header.jsx
 │   │   ├── InputArea.jsx
 │   │   └── Sidebar.jsx
-│   └── homepage
+│   └── homepage/
 │       ├── Avatar.jsx
 │       └── PromptSuggestions.jsx
+├── contexts/
+│   └── index.js
+├── data/
+│   └── prompts.js
 ├── lib/
 │   ├── data/
 │   │   └── conversations.js
 │   ├── api.js
+│   ├── db.js
 │   ├── gemini.js
-│   ├── limits.js
-│   └── db.js
+│   └── limits.js
 ├── models/
 │   ├── Conversation.js
 │   └── Message.js
-├── public/
+├── openspec/             # specs and change history (OpenSpec)
+├── providers/
+│   └── ChatProvider.js
 ├── styles/
 │   └── globals.css
-├── .env.local
+├── utils/
+│   └── index.js
+├── .env.local            # created by you in Step 3; not committed
+├── .eslintrc.json
 ├── .gitignore
+├── jsconfig.json
+├── next.config.mjs
 ├── package.json
+├── postcss.config.mjs
 ├── tailwind.config.js
 └── README.md
 ```

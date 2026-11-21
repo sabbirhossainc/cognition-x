@@ -36,7 +36,7 @@ const satoshi = localFont({
 });
 
 export const metadata = {
-  title: "CognitionX | Assignment 8",
+  title: "CognitionX",
   description: "Generate anything with ai",
 };
 
