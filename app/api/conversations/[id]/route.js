@@ -47,7 +47,7 @@ export async function PUT(request, { params }) {
     const updatedConversation = await Conversation.findByIdAndUpdate(
       id,
       { title },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!updatedConversation) return jsonError(404, NOT_FOUND);
 

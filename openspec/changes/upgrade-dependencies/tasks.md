@@ -30,8 +30,8 @@ The project has no test runner. Verification uses `npm install`, `npm run lint`,
 
 ## 4. Mongoose 9
 
-- [ ] 4.1 Upgrade `mongoose` to ^9. In `models/Conversation.js`, change the `pre('save')` hook so it no longer takes `next`, and in the PUT handler replace `{ new: true }` with `{ returnDocument: "after" }` (D6). Verify: `grep -rn "next()" models` and `grep -rn "new: true" app lib` return nothing, and the dev server log shows a successful MongoDB connection with no Mongoose deprecation warnings.
-- [ ] 4.2 Run the conversation-management checks on `npm run dev`. Verify: create, list (newest activity first), rename (the response contains the new title, and the sidebar and header update), and delete (its messages are deleted too, so `GET /api/conversations/<id>` returns 404).
+- [x] 4.1 Upgrade `mongoose` to ^9. In `models/Conversation.js`, change the `pre('save')` hook so it no longer takes `next`, and in the PUT handler replace `{ new: true }` with `{ returnDocument: "after" }` (D6). Verify: `grep -rn "next()" models` and `grep -rn "new: true" app lib` return nothing, and the dev server log shows a successful MongoDB connection with no Mongoose deprecation warnings.
+- [x] 4.2 Run the conversation-management checks on `npm run dev`. Verify: create, list (newest activity first), rename (the response contains the new title, and the sidebar and header update), and delete (its messages are deleted too, so `GET /api/conversations/<id>` returns 404).
 
 ## 5. Remaining packages
 
