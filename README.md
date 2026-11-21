@@ -22,7 +22,7 @@ This project implements a **Conversational Chat Application** similar to **ChatG
 
 ## Requirements
 
-- **Node.js** version >= 18.17.0
+- **Node.js** version >= 22
 
 ## Installation
 
@@ -129,12 +129,12 @@ cognition-x/
 ├── utils/
 │   └── index.js
 ├── .env.local            # created by you in Step 3; not committed
-├── .eslintrc.json
 ├── .gitignore
+├── AGENTS.md             # agent notes, written by `next dev`
+├── eslint.config.mjs
 ├── jsconfig.json
 ├── next.config.mjs
 ├── package.json
 ├── postcss.config.mjs
-├── tailwind.config.js
 └── README.md
 ```

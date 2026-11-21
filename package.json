@@ -2,6 +2,9 @@
   "name": "cognition-x",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,7 +16,7 @@
     "axios": "^1.21.1",
     "lucide-react": "^1.77.0",
     "mongoose": "^9.12.3",
-    "next": "^16.4.6",
+    "next": "~16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
@@ -24,7 +27,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "eslint": "^10.15.0",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "~16.4.6",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5"
   }

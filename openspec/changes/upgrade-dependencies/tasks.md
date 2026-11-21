@@ -39,7 +39,7 @@ The project has no test runner. Verification uses `npm install`, `npm run lint`,
 
 ## 6. Docs and integration
 
-- [ ] 6.1 Add `"engines": { "node": ">=22" }` to `package.json`. In `README.md`, set the requirement to "Node.js version >= 22", show `eslint.config.mjs` in place of `.eslintrc.json` in the project tree, and drop `tailwind.config.js` from it if listed. Verify: `grep -n "18.17\|eslintrc\|tailwind.config" README.md` returns nothing.
+- [x] 6.1 Add `"engines": { "node": ">=22" }` to `package.json`. In `README.md`, set the requirement to "Node.js version >= 22", show `eslint.config.mjs` in place of `.eslintrc.json` in the project tree, and drop `tailwind.config.js` from it if listed. Verify: `grep -n "18.17\|eslintrc\|tailwind.config" README.md` returns nothing.
 - [ ] 6.2 Final integration check: delete `node_modules` and `.next`, run `npm ci`, `npm run lint` and `npm run build` (all succeed), then `npm start` and repeat one send, rename and delete. Verify: `git diff main --stat` touches only the files listed under Impact in proposal.md, plus this change's files.
 
 ## Workflow follow-up
