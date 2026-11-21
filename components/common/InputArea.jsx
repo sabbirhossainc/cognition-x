@@ -8,9 +8,18 @@ import { useContext, useEffect, useRef, useState } from "react";
 const InputArea = () => {
   const textareaRef = useRef(null);
 
-  const { onSend, isSending, restoredDraft, clearRestoredDraft } =
-    useContext(ChatContext);
+  const { onSend, isSending, restoredDraft } = useContext(ChatContext);
   const [message, setMessage] = useState("");
+
+  // A failed send puts its text back, unless the user has typed something new.
+  // Each failure is a new object, so every one is applied exactly once.
+  const [appliedDraft, setAppliedDraft] = useState(null);
+  if (restoredDraft !== appliedDraft) {
+    setAppliedDraft(restoredDraft);
+    if (restoredDraft) {
+      setMessage((current) => (current === "" ? restoredDraft.content : current));
+    }
+  }
 
   const isTooLong = message.length > MAX_CONTENT_LENGTH;
   const canSend = message.trim().length > 0 && !isTooLong && !isSending;
@@ -21,13 +30,6 @@ const InputArea = () => {
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
   }, [message]);
-
-  // A failed send puts its text back, unless the user has typed something new.
-  useEffect(() => {
-    if (restoredDraft === null) return;
-    setMessage((current) => (current === "" ? restoredDraft : current));
-    clearRestoredDraft();
-  }, [restoredDraft, clearRestoredDraft]);
 
   const handleSendMessage = () => {
     if (!canSend) return;

@@ -32,7 +32,16 @@ const ChatProvider = ({ children }) => {
   // The user's not-yet-stored message: { _id, conversationId, content, ... }.
   const [pendingMessage, setPendingMessage] = useState(null);
   const [error, setError] = useState(null);
+  // Text of the last failed send, as { content }. A new object per failure, so
+  // the same text failing twice is still restored twice.
   const [restoredDraft, setRestoredDraft] = useState(null);
+  // The conversation `messages` belong to. When the route changes, the old
+  // conversation's messages are cleared during render, before they can show.
+  const [messagesFor, setMessagesFor] = useState(currentId);
+  if (messagesFor !== currentId) {
+    setMessagesFor(currentId);
+    setMessages([]);
+  }
 
   // Read inside async callbacks, where state from the closure may be stale.
   const currentIdRef = useRef(currentId);
@@ -42,7 +51,6 @@ const ChatProvider = ({ children }) => {
 
   const showError = useCallback((message) => setError(message), []);
   const dismissError = useCallback(() => setError(null), []);
-  const clearRestoredDraft = useCallback(() => setRestoredDraft(null), []);
 
   const fetchConversations = useCallback(async () => {
     try {
@@ -81,13 +89,15 @@ const ChatProvider = ({ children }) => {
   );
 
   useEffect(() => {
+    // State is only set after the request resolves, not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchConversations();
   }, [fetchConversations]);
 
   useEffect(() => {
     currentIdRef.current = currentId;
-    // Never show the previous conversation's messages while the next one loads.
-    setMessages([]);
+    // State is only set after the request resolves, not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (currentId) fetchMessages(currentId);
   }, [currentId, fetchMessages]);
 
@@ -148,7 +158,7 @@ const ChatProvider = ({ children }) => {
     } catch (err) {
       console.error("Error sending message:", err);
       const message = getErrorMessage(err, SEND_FAILED);
-      setRestoredDraft(content);
+      setRestoredDraft({ content });
       showError(message);
       return { ok: false, error: message };
     } finally {
@@ -201,7 +211,6 @@ const ChatProvider = ({ children }) => {
     error,
     dismissError,
     restoredDraft,
-    clearRestoredDraft,
     onSend: (content) => handleSendMessage(content),
     onEdit: (id, title) => handleEditConversation(id, title),
     onDelete: (id) => handleDeleteConversation(id),

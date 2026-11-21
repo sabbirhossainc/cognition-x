@@ -15,10 +15,11 @@ const INVALID_ID = "Invalid conversation id";
 const NOT_FOUND = "Conversation not found";
 
 export async function GET(request, { params }) {
-  if (!parseObjectId(params.id)) return jsonError(400, INVALID_ID);
+  const { id } = await params;
+  if (!parseObjectId(id)) return jsonError(400, INVALID_ID);
 
   try {
-    const result = await getConversationWithMessages(params.id);
+    const result = await getConversationWithMessages(id);
     if (!result) return jsonError(404, NOT_FOUND);
 
     return NextResponse.json(result);
@@ -29,7 +30,7 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
-  const id = parseObjectId(params.id);
+  const id = parseObjectId((await params).id);
   if (!id) return jsonError(400, INVALID_ID);
 
   const body = await readJson(request);
@@ -58,7 +59,7 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  const id = parseObjectId(params.id);
+  const id = parseObjectId((await params).id);
   if (!id) return jsonError(400, INVALID_ID);
 
   try {

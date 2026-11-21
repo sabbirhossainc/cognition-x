@@ -8,13 +8,14 @@ import ChatHeader from "@/components/chat/ChatHeader";
 export const dynamic = "force-dynamic";
 
 const ChatPage = async ({ params }) => {
-  const conversation = await getConversation(params.conversationId);
+  const { conversationId } = await params;
+  const conversation = await getConversation(conversationId);
   if (!conversation) notFound();
 
   return (
     <>
       <ChatHeader
-        conversationId={params.conversationId}
+        conversationId={conversationId}
         conversation={conversation}
       />
       <AutoScrollContainer>
