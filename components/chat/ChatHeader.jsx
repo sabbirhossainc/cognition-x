@@ -45,17 +45,17 @@ const ChatHeader = ({ conversationId, conversation }) => {
                 type="text"
                 value={conversationTitle}
                 onChange={(e) => setConversationTitle(e.target.value)}
-                className="border rounded px-2 py-1 mr-2"
+                className="border rounded-sm px-2 py-1 mr-2"
               />
               <button
                 onClick={handleEdit}
-                className="bg-blue-500 text-white px-3 py-1 rounded mr-2"
+                className="bg-blue-500 text-white px-3 py-1 rounded-sm mr-2"
               >
                 Save
               </button>
               <button
                 onClick={handleCancelEdit}
-                className="bg-gray-500 text-white px-3 py-1 rounded"
+                className="bg-gray-500 text-white px-3 py-1 rounded-sm"
               >
                 Cancel
               </button>

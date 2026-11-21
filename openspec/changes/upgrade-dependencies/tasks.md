@@ -16,9 +16,9 @@ The project has no test runner. Verification uses `npm install`, `npm run lint`,
 
 ## 2. Tailwind 4
 
-- [ ] 2.1 Run `npx @tailwindcss/upgrade` on a clean working tree, then confirm the following: `styles/globals.css` uses `@import "tailwindcss"`; `postcss.config.mjs` uses `@tailwindcss/postcss`; `tailwind.config.js` is removed and `background`, `foreground` and `font-satoshi` are defined in `@theme`; the v3-compatible base rules for border color and button cursor are present (D4). Verify: `grep -rn "@tailwind" styles` returns nothing, `ls tailwind.config.js` fails, and `npm ls tailwindcss @tailwindcss/postcss` shows 4.3.x.
-- [ ] 2.2 Review the class renames across `components/` and `app/` (`shadow*`, `rounded`, `outline-none`, `ring`, `flex-shrink-0`, `bg-gradient-to-r`). Verify: `grep -rnE "\bflex-shrink-|\boutline-none\b|bg-gradient-to-" components app` returns nothing.
-- [ ] 2.3 On `npm run dev`, retake the five screenshots from 0.1 and compare them with the baseline. Verify: the Satoshi font, borders, shadows, focus rings, rounded corners and the AI avatar gradient match, and buttons show a pointer cursor.
+- [x] 2.1 Run `npx @tailwindcss/upgrade` on a clean working tree, then confirm the following: `styles/globals.css` uses `@import "tailwindcss"`; `postcss.config.mjs` uses `@tailwindcss/postcss`; `tailwind.config.js` is removed and `background`, `foreground` and `font-satoshi` are defined in `@theme`; the v3-compatible base rules for border color and button cursor are present (D4). Verify: `grep -rn "@tailwind" styles` returns nothing, `ls tailwind.config.js` fails, and `npm ls tailwindcss @tailwindcss/postcss` shows 4.3.x.
+- [x] 2.2 Review the class renames across `components/` and `app/` (`shadow*`, `rounded`, `outline-none`, `ring`, `flex-shrink-0`, `bg-gradient-to-r`). Verify: `grep -rnE "\bflex-shrink-|\boutline-none\b|bg-gradient-to-" components app` returns nothing.
+- [x] 2.3 On `npm run dev`, retake the five screenshots from 0.1 and compare them with the baseline. Verify: the Satoshi font, borders, shadows, focus rings, rounded corners and the AI avatar gradient match, and buttons show a pointer cursor.
 
 ## 3. Gemini SDK
 

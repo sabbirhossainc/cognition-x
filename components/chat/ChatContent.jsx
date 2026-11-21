@@ -113,7 +113,7 @@ const AiResponse = ({ text, createdAt }) => {
 
 const AiAvatar = () => {
   return (
-    <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+    <div className="w-8 h-8 bg-linear-to-r/srgb from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
       AI
     </div>
   );
