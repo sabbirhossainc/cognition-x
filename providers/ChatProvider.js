@@ -2,127 +2,212 @@
 
 import axios from "axios";
 import { ChatContext } from "@/contexts";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+
+// Pending-send target while the conversation for a new chat is being created.
+const NEW_CONVERSATION = "new";
+
+const SEND_FAILED =
+  "Couldn't send your message. Check your connection and try again.";
+const LOAD_CONVERSATIONS_FAILED = "Couldn't load your conversations.";
+const LOAD_MESSAGES_FAILED = "Couldn't load the messages for this conversation.";
+const RENAME_FAILED = "Couldn't rename the conversation. Please try again.";
+const DELETE_FAILED = "Couldn't delete the conversation. Please try again.";
+
+/** The server's `{ error }` message when there is one, otherwise `fallback`. */
+const getErrorMessage = (error, fallback) => {
+  const message = error?.response?.data?.error;
+  return typeof message === "string" && message ? message : fallback;
+};
 
 const ChatProvider = ({ children }) => {
   const router = useRouter();
   const { conversationId } = useParams();
+  const currentId = conversationId ?? null;
+
+  // Stored messages of the open conversation, exactly as the server returns them.
   const [messages, setMessages] = useState([]);
   const [conversations, setConversations] = useState([]);
-  const [isNewConversation, setIsNewConversation] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  // The user's not-yet-stored message: { _id, conversationId, content, ... }.
+  const [pendingMessage, setPendingMessage] = useState(null);
+  const [error, setError] = useState(null);
+  const [restoredDraft, setRestoredDraft] = useState(null);
 
-  useEffect(() => {
-    fetchConversations();
-  }, []);
+  // Read inside async callbacks, where state from the closure may be stale.
+  const currentIdRef = useRef(currentId);
+  const isSendingRef = useRef(false);
+  const fetchSeqRef = useRef(0);
+  const pendingSeqRef = useRef(0);
 
-  useEffect(() => {
-    if (conversationId) {
-      setIsNewConversation(false);
-      fetchMessages(conversationId);
-    } else {
-      setMessages([]);
-      setIsNewConversation(true);
-    }
-  }, [conversationId]);
+  const showError = useCallback((message) => setError(message), []);
+  const dismissError = useCallback(() => setError(null), []);
+  const clearRestoredDraft = useCallback(() => setRestoredDraft(null), []);
 
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     try {
       const response = await axios.get("/api/conversations");
       setConversations(response.data);
-    } catch (error) {
-      console.error("Error fetching conversations:", error);
+    } catch (err) {
+      console.error("Error fetching conversations:", err);
+      showError(getErrorMessage(err, LOAD_CONVERSATIONS_FAILED));
     }
-  };
+  }, [showError]);
 
-  const fetchMessages = async (conversationId) => {
-    try {
-      const response = await axios.get(`/api/conversations/${conversationId}`);
-      setMessages(response.data.messages);
-    } catch (error) {
-      console.error("Error fetching messages:", error);
-    }
-  };
+  /**
+   * Loads the stored messages of `id`. The result is applied only if `id` is
+   * still the open conversation and no newer fetch has started, so a late
+   * response never overwrites the view. Resolves to whether it succeeded.
+   */
+  const fetchMessages = useCallback(
+    async (id, { silent = false } = {}) => {
+      const seq = ++fetchSeqRef.current;
+      const isLatest = () =>
+        seq === fetchSeqRef.current && currentIdRef.current === id;
+
+      try {
+        const response = await axios.get(`/api/conversations/${id}`);
+        if (isLatest()) setMessages(response.data.messages);
+        return true;
+      } catch (err) {
+        console.error("Error fetching messages:", err);
+        if (!silent && isLatest()) {
+          showError(getErrorMessage(err, LOAD_MESSAGES_FAILED));
+        }
+        return false;
+      }
+    },
+    [showError]
+  );
+
+  useEffect(() => {
+    fetchConversations();
+  }, [fetchConversations]);
+
+  useEffect(() => {
+    currentIdRef.current = currentId;
+    // Never show the previous conversation's messages while the next one loads.
+    setMessages([]);
+    if (currentId) fetchMessages(currentId);
+  }, [currentId, fetchMessages]);
 
   const handleSendMessage = async (content) => {
-    setIsLoading(true);
+    if (isSendingRef.current) {
+      return { ok: false, error: "A message is already being sent" };
+    }
+    isSendingRef.current = true;
+    setError(null);
+
+    const tempId = `pending-${++pendingSeqRef.current}`;
+    let convId = currentIdRef.current;
+    const optimistic = {
+      _id: tempId,
+      conversationId: convId ?? NEW_CONVERSATION,
+      role: "user",
+      content,
+      createdAt: new Date().toISOString(),
+      pending: true,
+    };
+    setPendingMessage(optimistic);
+
     try {
-      let convId = conversationId;
-
-      if (!convId && isNewConversation) {
-        const title = content.length > 30 ? content.substring(0, 30) : content;
-        const response = await axios.post("/api/conversations", { title });
-        convId = response.data._id;
-        setConversations([response.data, ...conversations]);
-        setIsNewConversation(false);
-        router.push(`/conversation/${convId}`);
-      }
-
-      if (convId) {
-        await axios.post("/api/messages", {
-          conversationId: convId,
-          content,
-          role: "user",
+      if (!convId) {
+        const title = content.trim().slice(0, 30);
+        const { data: created } = await axios.post("/api/conversations", {
+          title,
         });
-
-        await fetchMessages(convId);
+        convId = created._id;
+        setConversations((prev) => [created, ...prev]);
+        setPendingMessage((prev) =>
+          prev?._id === tempId ? { ...prev, conversationId: convId } : prev
+        );
+        // Only navigate if the user is still on the home page.
+        if (currentIdRef.current === null) {
+          router.push(`/conversation/${convId}`);
+        }
       }
-    } catch (error) {
-      console.error("Error sending message:", error);
+
+      const { data: reply } = await axios.post("/api/messages", {
+        conversationId: convId,
+        content,
+      });
+
+      if (currentIdRef.current === convId) {
+        const synced = await fetchMessages(convId, { silent: true });
+        // The exchange is stored even if the refetch failed: show it anyway.
+        if (!synced && currentIdRef.current === convId) {
+          setMessages((prev) => [
+            ...prev,
+            { ...optimistic, conversationId: convId, pending: false },
+            reply,
+          ]);
+        }
+      }
+
+      return { ok: true };
+    } catch (err) {
+      console.error("Error sending message:", err);
+      const message = getErrorMessage(err, SEND_FAILED);
+      setRestoredDraft(content);
+      showError(message);
+      return { ok: false, error: message };
     } finally {
-      setIsLoading(false);
+      setPendingMessage((prev) => (prev?._id === tempId ? null : prev));
+      isSendingRef.current = false;
     }
   };
 
   const handleEditConversation = async (id, newTitle) => {
-    if (!newTitle && !id) return;
-
+    setError(null);
     try {
-      await axios.put(`/api/conversations/${id}`, {
-        title: newTitle,
-      });
+      await axios.put(`/api/conversations/${id}`, { title: newTitle });
 
       // Re-render the server components so the page header shows the new title.
       router.refresh();
-
       fetchConversations();
-    } catch (error) {
-      console.error("Error updating title:", error);
+      return { ok: true };
+    } catch (err) {
+      console.error("Error updating title:", err);
+      const message = getErrorMessage(err, RENAME_FAILED);
+      showError(message);
+      return { ok: false, error: message };
     }
   };
 
   const handleDeleteConversation = async (id) => {
+    setError(null);
     try {
       await axios.delete(`/api/conversations/${id}`);
-      setMessages([]);
-      fetchConversations();
-    } catch (error) {
-      console.error("Error deleting conversation:", error);
+      setConversations((prev) => prev.filter((c) => c._id !== id));
+      if (currentIdRef.current === id) setMessages([]);
+      return { ok: true };
+    } catch (err) {
+      console.error("Error deleting conversation:", err);
+      const message = getErrorMessage(err, DELETE_FAILED);
+      showError(message);
+      return { ok: false, error: message };
     }
   };
 
+  // The pending message belongs to one conversation and only shows there.
+  const isLoading =
+    currentId !== null && pendingMessage?.conversationId === currentId;
+
   const value = {
-    messages,
+    messages: isLoading ? [...messages, pendingMessage] : messages,
     isLoading,
+    isSending: pendingMessage !== null,
     conversations,
-    onSend: (arg) => handleSendMessage(arg),
-    onEdit: (...arg) => handleEditConversation(...arg),
-    onDelete: (arg) => handleDeleteConversation(arg),
+    error,
+    dismissError,
+    restoredDraft,
+    clearRestoredDraft,
+    onSend: (content) => handleSendMessage(content),
+    onEdit: (id, title) => handleEditConversation(id, title),
+    onDelete: (id) => handleDeleteConversation(id),
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 };
 
 export default ChatProvider;
-
-// const handleMessage = async (text,newConvId) => {
-//   // Send the message to the server
-//   const data = await sendMessage({
-//     conversationId: newConvId ?? selectedConversation.id,
-//     userInput: text,
-//   });
-//   console.log("🚀 ~ handleSendMessage ~ data:", data)
-
-//   setMessages([...messages, ...data.messages]);
-// };

@@ -21,7 +21,11 @@ const ChatContent = () => {
           }`}
         >
           {msg.role === "user" && (
-            <HumanMessage text={msg.content} createdAt={msg.createdAt} />
+            <HumanMessage
+              text={msg.content}
+              createdAt={msg.createdAt}
+              pending={msg.pending}
+            />
           )}
           {msg.role === "model" && (
             <AiResponse text={msg.content} createdAt={msg.createdAt} />
@@ -44,11 +48,16 @@ const ChatContent = () => {
 
 export default ChatContent;
 
-const HumanMessage = ({ text, createdAt }) => {
+const HumanMessage = ({ text, createdAt, pending = false }) => {
   const time = formatTime(createdAt);
 
+  // A pending message is shown faded until the server has stored it.
   return (
-    <div className="flex items-start space-x-3">
+    <div
+      className={`flex items-start space-x-3 transition-opacity ${
+        pending ? "opacity-60" : ""
+      }`}
+    >
       <div className="flex-1">
         <div className="bg-gray-100 rounded-2xl px-4 py-3 max-w-3xl">
           <p className="text-gray-800">{text}</p>

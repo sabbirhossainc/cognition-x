@@ -1,14 +1,19 @@
 "use client";
 
 import { ChatContext } from "@/contexts";
+import { MAX_CONTENT_LENGTH } from "@/lib/limits";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 
 const InputArea = () => {
   const textareaRef = useRef(null);
 
-  const { onSend } = useContext(ChatContext);
+  const { onSend, isSending, restoredDraft, clearRestoredDraft } =
+    useContext(ChatContext);
   const [message, setMessage] = useState("");
+
+  const isTooLong = message.length > MAX_CONTENT_LENGTH;
+  const canSend = message.trim().length > 0 && !isTooLong && !isSending;
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -17,11 +22,17 @@ const InputArea = () => {
     }
   }, [message]);
 
+  // A failed send puts its text back, unless the user has typed something new.
+  useEffect(() => {
+    if (restoredDraft === null) return;
+    setMessage((current) => (current === "" ? restoredDraft : current));
+    clearRestoredDraft();
+  }, [restoredDraft, clearRestoredDraft]);
+
   const handleSendMessage = () => {
-    if (message.trim()) {
-      onSend(message);
-      setMessage("");
-    }
+    if (!canSend) return;
+    onSend(message);
+    setMessage("");
   };
 
   const handleKeyDown = (e) => {
@@ -49,10 +60,16 @@ const InputArea = () => {
       </div>
       <div className="flex items-end justify-end mt-1">
         <div className="flex items-center space-x-4">
-          <span className="text-sm text-gray-500">{message.length}/1000</span>
+          <span
+            className={`text-sm ${
+              isTooLong ? "text-red-600 font-semibold" : "text-gray-500"
+            }`}
+          >
+            {message.length}/{MAX_CONTENT_LENGTH}
+          </span>
           <button
             onClick={handleSendMessage}
-            disabled={!message.trim()}
+            disabled={!canSend}
             className="bg-black hover:bg-gray-800 disabled:bg-gray-500 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors cursor-pointer"
           >
             <span className="text-sm">Send</span>

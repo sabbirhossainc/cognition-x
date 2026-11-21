@@ -15,15 +15,23 @@ const ChatHeader = ({ conversationId, conversation }) => {
 
   const { onDelete, onEdit } = useContext(ChatContext);
 
-  const handleEdit = () => {
-    onEdit(conversationId, conversationTitle);
+  const handleEdit = async () => {
+    const result = await onEdit(conversationId, conversationTitle);
     setIsEditingTitle(false);
+    // Reopening the editor after a failure starts from the real title.
+    if (!result.ok) setConversationTitle(conversation.title);
   };
 
-  const handleDelete = () => {
+  const handleCancelEdit = () => {
+    setIsEditingTitle(false);
+    setConversationTitle(conversation.title);
+  };
+
+  const handleDelete = async () => {
     setOpen(false);
-    onDelete(conversationId);
-    router.replace("/");
+    const result = await onDelete(conversationId);
+    // Leave only once the conversation is really gone; on failure stay here.
+    if (result.ok) router.replace("/");
   };
 
   return (
@@ -46,7 +54,7 @@ const ChatHeader = ({ conversationId, conversation }) => {
                 Save
               </button>
               <button
-                onClick={() => setIsEditingTitle(false)}
+                onClick={handleCancelEdit}
                 className="bg-gray-500 text-white px-3 py-1 rounded"
               >
                 Cancel

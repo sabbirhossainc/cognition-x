@@ -1,3 +1,4 @@
+import ErrorNotice from "@/components/common/ErrorNotice";
 import InputArea from "@/components/common/InputArea";
 import Sidebar from "@/components/common/Sidebar";
 
@@ -9,6 +10,7 @@ export default async function Layout({ children }) {
       </div>
       <div className="flex-1 flex flex-col bg-white">
         {children}
+        <ErrorNotice />
         <InputArea />
       </div>
     </div>
