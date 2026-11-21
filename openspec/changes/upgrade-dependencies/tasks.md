@@ -22,8 +22,8 @@ The project has no test runner. Verification uses `npm install`, `npm run lint`,
 
 ## 3. Gemini SDK
 
-- [ ] 3.1 Uninstall `@google/generative-ai`, install `@google/genai@^3`, and rewrite `lib/gemini.js` per D5: client created once per module, `ai.chats.create({ model, history })`, `sendMessage({ message: content })`, return `res.text`, throw on empty text. Keep the default model and `GEMINI_MODEL` override. Verify: `grep -rn "generative-ai" --include=*.js --include=package.json .` (excluding `node_modules`) returns nothing, and `npm run build` succeeds.
-- [ ] 3.2 Run the chat-messaging regression checks on `npm run dev`. Verify:
+- [x] 3.1 Uninstall `@google/generative-ai`, install `@google/genai@^3`, and rewrite `lib/gemini.js` per D5: client created once per module, `ai.chats.create({ model, history })`, `sendMessage({ message: content })`, return `res.text`, throw on empty text. Keep the default model and `GEMINI_MODEL` override. Verify: `grep -rn "generative-ai" --include=*.js --include=package.json .` (excluding `node_modules`) returns nothing, and `npm run build` succeeds.
+- [x] 3.2 Run the chat-messaging regression checks on `npm run dev`. Verify:
   - the first message in a new conversation gets a 201 reply;
   - a follow-up that refers to the earlier turn ("what did I just ask?") gets a reply that uses that context;
   - setting `GEMINI_API_KEY` to an invalid value makes the send return 502 and the UI show its error notice, with no message stored (reloading the conversation shows no new turns).

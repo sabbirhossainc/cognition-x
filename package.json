@@ -9,7 +9,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^3.6.1",
     "axios": "^1.11.0",
     "lucide-react": "^0.533.0",
     "mongoose": "^8.17.0",
