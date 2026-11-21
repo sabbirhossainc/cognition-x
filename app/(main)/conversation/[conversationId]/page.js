@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
-import { getConversationById } from "@/app/actions";
+import { getConversation } from "@/lib/data/conversations";
 import AutoScrollContainer from "@/components/chat/AutoScrollContainer";
 import ChatContent from "@/components/chat/ChatContent";
 import ChatHeader from "@/components/chat/ChatHeader";
 
+// Always render per request so a renamed title is never served from a cached render.
+export const dynamic = "force-dynamic";
+
 const ChatPage = async ({ params }) => {
-  const conversation = await getConversationById(params.conversationId);
+  const conversation = await getConversation(params.conversationId);
   if (!conversation) notFound();
 
   return (

@@ -4,7 +4,6 @@ import axios from "axios";
 import { ChatContext } from "@/contexts";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { getConversationById } from "@/app/actions";
 
 const ChatProvider = ({ children }) => {
   const router = useRouter();
@@ -84,7 +83,8 @@ const ChatProvider = ({ children }) => {
         title: newTitle,
       });
 
-      await getConversationById(id);
+      // Re-render the server components so the page header shows the new title.
+      router.refresh();
 
       fetchConversations();
     } catch (error) {

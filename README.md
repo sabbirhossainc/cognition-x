@@ -102,6 +102,9 @@ conginition-x/
 │       ├── Avatar.jsx
 │       └── PromptSuggestions.jsx
 ├── lib/
+│   ├── data/
+│   │   └── conversations.js
+│   ├── api.js
 │   ├── gemini.js
 │   └── db.js
 ├── models/

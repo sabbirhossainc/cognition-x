@@ -7,6 +7,7 @@ import {
   readJson,
   MAX_TITLE_LENGTH,
 } from "@/lib/api";
+import { getConversationWithMessages } from "@/lib/data/conversations";
 import Conversation from "@/models/Conversation";
 import Message from "@/models/Message";
 
@@ -14,18 +15,13 @@ const INVALID_ID = "Invalid conversation id";
 const NOT_FOUND = "Conversation not found";
 
 export async function GET(request, { params }) {
-  const id = parseObjectId(params.id);
-  if (!id) return jsonError(400, INVALID_ID);
+  if (!parseObjectId(params.id)) return jsonError(400, INVALID_ID);
 
   try {
-    await connectToDB();
-    const conversation = await Conversation.findById(id);
-    if (!conversation) return jsonError(404, NOT_FOUND);
+    const result = await getConversationWithMessages(params.id);
+    if (!result) return jsonError(404, NOT_FOUND);
 
-    const messages = await Message.find({ conversationId: id }).sort({
-      createdAt: 1,
-    });
-    return NextResponse.json({ conversation, messages });
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Error fetching conversation:", error);
     return jsonError(500, "Failed to fetch conversation");
