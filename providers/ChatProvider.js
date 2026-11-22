@@ -170,9 +170,17 @@ const ChatProvider = ({ children }) => {
   const handleEditConversation = async (id, newTitle) => {
     setError(null);
     try {
-      await axios.put(`/api/conversations/${id}`, { title: newTitle });
+      const { data: updated } = await axios.put(`/api/conversations/${id}`, {
+        title: newTitle,
+      });
 
-      // Re-render the server components so the page header shows the new title.
+      // Show the stored (trimmed) title in the list right away, then re-render
+      // the server components so an open conversation's header shows it too.
+      setConversations((prev) =>
+        prev.map((c) =>
+          c._id === id ? { ...c, title: updated?.title ?? newTitle.trim() } : c
+        )
+      );
       router.refresh();
       fetchConversations();
       return { ok: true };

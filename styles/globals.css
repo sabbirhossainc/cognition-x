@@ -1,8 +1,30 @@
 @import 'tailwindcss';
+@plugin "@tailwindcss/typography";
+
+/* The theme is set on <html data-theme="light|dark"> by the inline script in app/layout.js. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* Desktop sidebar collapse, set on <html data-sidebar="collapsed">. Pair with md:. */
+@custom-variant sidebar-collapsed (&:where([data-sidebar=collapsed] *));
 
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--surface);
+  --color-foreground: var(--fg);
+
+  /* Semantic tokens: use these instead of literal colors so both themes work. */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-code: var(--code-bg);
 
   --font-satoshi: var(--font-satoshi);
 
@@ -10,54 +32,66 @@
   --font-sans:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
     'Noto Color Emoji';
-
-  /*
-    Tailwind CSS v3's colors for the shades this app uses. v4's OKLCH palette
-    is slightly different; remove these to adopt it.
-  */
-  --color-gray-50: #f9fafb;
-  --color-gray-100: #f3f4f6;
-  --color-gray-200: #e5e7eb;
-  --color-gray-300: #d1d5db;
-  --color-gray-500: #6b7280;
-  --color-gray-600: #4b5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1f2937;
-  --color-gray-900: #111827;
-  --color-zinc-300: #d4d4d8;
-  --color-red-50: #fef2f2;
-  --color-red-100: #fee2e2;
-  --color-red-200: #fecaca;
-  --color-red-600: #dc2626;
-  --color-red-800: #991b1b;
-  --color-yellow-500: #eab308;
-  --color-green-500: #22c55e;
-  --color-blue-300: #93c5fd;
-  --color-blue-400: #60a5fa;
-  --color-blue-500: #3b82f6;
-  --color-purple-300: #d8b4fe;
-  --color-purple-400: #c084fc;
-  --color-purple-500: #a855f7;
-  --color-pink-300: #f9a8d4;
-  --color-pink-400: #f472b6;
-  --color-pink-500: #ec4899;
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --surface: #ffffff;
+  --surface-raised: #f7f7f8;
+  --surface-muted: #eeeef1;
+  --fg: #18181b;
+  --fg-muted: #63636e;
+  --border: #e2e2e7;
+  --accent: #0b8f63;
+  --accent-fg: #ffffff;
+  --brand-primary: #0b8f63;
+  --brand-secondary: #6366f1;
+  --danger: #c81e1e;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --code-bg: #f5f5f7;
+  --scrollbar-thumb: #c4c4cc;
+  --scrollbar-thumb-hover: #9b9ba6;
+}
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #0f0f10;
+  --surface-raised: #18181b;
+  --surface-muted: #27272b;
+  --fg: #ececf1;
+  --fg-muted: #a1a1aa;
+  --border: #2e2e34;
+  --accent: #2fd3a0;
+  --accent-fg: #0f0f10;
+  --brand-primary: #2fd3a0;
+  --brand-secondary: #818cf8;
+  --danger: #f87171;
+  --danger-soft: #2a1414;
+  --danger-border: #5c2323;
+  --code-bg: #161618;
+  --scrollbar-thumb: #3a3a41;
+  --scrollbar-thumb-hover: #55555e;
+}
+
 @layer base {
+  /*
+    The default border color is `currentcolor` in Tailwind CSS v4; keep v3's
+    behavior of a subtle default, now from the theme tokens.
+  */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--border, currentcolor);
+  }
+
+  html,
+  body {
+    background-color: var(--surface);
+    color: var(--fg);
   }
 
   /* Tailwind CSS v4 no longer gives buttons a pointer cursor; keep v3's. */
@@ -67,24 +101,52 @@
   }
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Message list edge fading, driven by data attributes from AutoScrollContainer. */
+.fade-edges {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent 100%
+  );
+}
+
+.fade-edges[data-fade-top] {
+  --fade-top: 24px;
+}
+
+.fade-edges[data-fade-bottom] {
+  --fade-bottom: 24px;
+}
+
+* {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #888;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--scrollbar-thumb-hover);
 }

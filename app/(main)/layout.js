@@ -1,18 +1,21 @@
 import ErrorNotice from "@/components/common/ErrorNotice";
 import InputArea from "@/components/common/InputArea";
 import Sidebar from "@/components/common/Sidebar";
+import ShellProvider from "@/providers/ShellProvider";
 
 export default async function Layout({ children }) {
   return (
-    <div className="flex h-screen mx-auto bg-white max-h-screen">
-      <div className="hidden md:block duration-500 transition-transform">
+    <ShellProvider>
+      {/* relative + overflow-hidden: nothing inside can make the page itself
+          scroll; only the message list and the sidebar list scroll. */}
+      <div className="relative flex h-dvh overflow-hidden bg-surface text-fg">
         <Sidebar />
+        <main className="flex min-w-0 flex-1 flex-col">
+          {children}
+          <ErrorNotice />
+          <InputArea />
+        </main>
       </div>
-      <div className="flex-1 flex flex-col bg-white">
-        {children}
-        <ErrorNotice />
-        <InputArea />
-      </div>
-    </div>
+    </ShellProvider>
   );
 }

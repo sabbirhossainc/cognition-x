@@ -1,7 +1,7 @@
 "use client";
 
 import { ChatContext } from "@/contexts";
-import { AlertCircle, X } from "lucide-react";
+import { CircleAlert, X } from "lucide-react";
 import { useContext } from "react";
 
 const ErrorNotice = () => {
@@ -9,20 +9,20 @@ const ErrorNotice = () => {
   if (!error) return null;
 
   return (
-    <div className="px-6 pt-4">
+    <div className="shrink-0 px-4 pt-2">
       <div
         role="alert"
-        className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        className="mx-auto flex w-full max-w-3xl items-start gap-3 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger"
       >
-        <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+        <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <p className="flex-1">{error}</p>
         <button
           type="button"
           onClick={dismissError}
           aria-label="Dismiss error"
-          className="p-0.5 rounded-sm hover:bg-red-100 transition-colors"
+          className="rounded-sm p-0.5 transition-colors hover:bg-danger/10"
         >
-          <X className="w-4 h-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

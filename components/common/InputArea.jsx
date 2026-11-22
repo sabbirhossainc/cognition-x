@@ -1,8 +1,8 @@
 "use client";
 
 import { ChatContext } from "@/contexts";
-import { MAX_CONTENT_LENGTH } from "@/lib/limits";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { COUNTER_THRESHOLD, MAX_CONTENT_LENGTH } from "@/lib/limits";
+import { ArrowUp } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 
 const InputArea = () => {
@@ -23,11 +23,14 @@ const InputArea = () => {
 
   const isTooLong = message.length > MAX_CONTENT_LENGTH;
   const canSend = message.trim().length > 0 && !isTooLong && !isSending;
+  const showCounter = message.length >= COUNTER_THRESHOLD;
 
+  // Grow with the content; past max-h-52 the textarea scrolls instead.
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
     }
   }, [message]);
 
@@ -38,45 +41,46 @@ const InputArea = () => {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSendMessage();
     }
   };
 
   return (
-    <div className="p-6 border-t border-gray-200">
-      <div className="relative">
-        <textarea
-          ref={textareaRef}
-          type="text"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask me Anything"
-          className="w-full p-4 pr-10 border border-gray-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
-        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center space-x-2">
-          <Sparkles className="w-5 h-5 text-purple-500" />
-        </div>
-      </div>
-      <div className="flex items-end justify-end mt-1">
-        <div className="flex items-center space-x-4">
-          <span
-            className={`text-sm ${
-              isTooLong ? "text-red-600 font-semibold" : "text-gray-500"
-            }`}
-          >
-            {message.length}/{MAX_CONTENT_LENGTH}
-          </span>
+    <div className="shrink-0 px-4 pb-4 pt-2">
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="flex items-end gap-2 rounded-3xl border border-border bg-surface-raised py-2 pl-4 pr-2 shadow-sm transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/20">
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Message CognitionX"
+            aria-label="Message"
+            className="max-h-52 min-h-9 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-[15px] leading-6 text-fg outline-none placeholder:text-fg-muted"
+          />
           <button
+            type="button"
             onClick={handleSendMessage}
             disabled={!canSend}
-            className="bg-black hover:bg-gray-800 disabled:bg-gray-500 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors cursor-pointer"
+            aria-label="Send message"
+            title="Send message"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fg text-surface transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:opacity-30"
           >
-            <span className="text-sm">Send</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowUp className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
+        </div>
+        <div className="flex min-h-5 items-center justify-end px-3 pt-1 text-xs text-fg-muted">
+          {showCounter && (
+            <span
+              className={isTooLong ? "font-semibold text-danger" : undefined}
+              aria-live="polite"
+            >
+              {message.length}/{MAX_CONTENT_LENGTH}
+            </span>
+          )}
         </div>
       </div>
     </div>

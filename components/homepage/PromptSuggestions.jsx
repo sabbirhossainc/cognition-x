@@ -9,16 +9,16 @@ const PromptSuggestions = () => {
   const { onSend, isSending } = useContext(ChatContext);
 
   return (
-    <div className="space-y-3 w-full max-w-2xl">
+    <div className="grid w-full gap-2 sm:grid-cols-3">
       {suggestionPrompts.map((prompt, index) => (
         <button
           key={index}
           onClick={() => onSend(prompt)}
           disabled={isSending}
-          className="w-full flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:border-gray-300 hover:shadow-xs transition-all cursor-pointer text-left disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none"
+          className="flex items-start gap-2.5 rounded-2xl border border-border bg-surface p-3.5 text-left text-sm text-fg transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-surface"
         >
-          <Zap className="w-5 h-5 text-yellow-500 shrink-0" />
-          <span className="text-gray-700">{prompt}</span>
+          <Zap className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <span>{prompt}</span>
         </button>
       ))}
     </div>

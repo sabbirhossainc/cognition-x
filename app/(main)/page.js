@@ -1,26 +1,30 @@
-import Avatar from "@/components/homepage/Avatar";
+import LogoMark from "@/components/common/LogoMark";
+import SidebarToggle from "@/components/common/SidebarToggle";
 import PromptSuggestions from "@/components/homepage/PromptSuggestions";
 
 const HomePage = () => {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto max-h-[calc(100vh-160px)]">
-      <Avatar />
+    <>
+      {/* Mobile only: the way to open the sidebar drawer. */}
+      <div className="flex h-14 shrink-0 items-center px-2 md:hidden">
+        <SidebarToggle />
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 py-8">
+          <div className="mb-4 flex items-center gap-3">
+            <LogoMark size={44} />
+            <h1 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+              Hi, I&apos;m CognitionX.
+            </h1>
+          </div>
+          <p className="mb-8 max-w-md text-center text-fg-muted">
+            How can I help you today?
+          </p>
 
-      <h1 className="text-4xl font-instrument font-semibold text-gray-800 mb-2">
-        Hi there
-      </h1>
-      <h2 className="text-3xl font-instrument font-semibold text-gray-800 mb-6">
-        How can I help you today?
-      </h2>
-
-      <p className="text-gray-600 text-center max-w-md mb-8 leading-relaxed">
-        I&apos;m a professional looking for an AI assistant that helps with
-        their workflows, automates routine tasks, and gives valuable insights
-        based on real-time data.
-      </p>
-
-      <PromptSuggestions />
-    </div>
+          <PromptSuggestions />
+        </div>
+      </div>
+    </>
   );
 };
 

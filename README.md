@@ -11,7 +11,12 @@ This project implements a **Conversational Chat Application** similar to **ChatG
   - Suggestion-based prompt input for starting a conversation.
   - Dynamic loading of previous conversations on the sidebar.
   - The user can select previous conversations and continue messaging with the AI.
-  - Edit and Delete functionality for conversations.
+  - Rename and delete conversations from the recent-chats list (⋯ menu) or the chat header, with a confirmation before deleting.
+  - A collapsible sidebar on desktop (remembered across visits) and a slide-out drawer on phones.
+  - Light and dark themes: the first visit follows the OS setting and the choice is remembered, with no flash of the wrong theme on load.
+  - AI replies rendered as Markdown (headings, lists, tables, syntax-highlighted code), with copy buttons on every message and code block.
+  - A compact prompt bar that grows with the text; the character counter appears near the 1000-character limit.
+  - A sidebar user badge that shows "Guest" until sign-in is added.
   - Dynamic routes for each conversation for easy sharing (e.g., `/conversation/<CONVERSATION_ID>`).
 
 - **Backend**:
@@ -23,6 +28,7 @@ This project implements a **Conversational Chat Application** similar to **ChatG
 ## Requirements
 
 - **Node.js** version >= 22
+- A current browser: the UI uses the native `<dialog>` element and the `popover` attribute (Chrome/Edge 114+, Firefox 125+, Safari 17+).
 
 ## Installation
 
@@ -97,20 +103,36 @@ cognition-x/
 │   ├── chat/
 │   │   ├── AutoScrollContainer.jsx
 │   │   ├── ChatContent.jsx
-│   │   └── ChatHeader.jsx
+│   │   ├── ChatHeader.jsx
+│   │   ├── CodeBlock.jsx
+│   │   └── Markdown.jsx
 │   ├── common/
+│   │   ├── ConfirmDialog.jsx
+│   │   ├── ConversationMenu.jsx
 │   │   ├── Conversations.jsx
+│   │   ├── CopyButton.jsx
 │   │   ├── ErrorNotice.jsx
 │   │   ├── Header.jsx
+│   │   ├── InlineScript.jsx
 │   │   ├── InputArea.jsx
-│   │   └── Sidebar.jsx
+│   │   ├── LogoMark.jsx
+│   │   ├── RenameInput.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── SidebarToggle.jsx
+│   │   ├── ThemeToggle.jsx
+│   │   └── UserBadge.jsx
 │   └── homepage/
-│       ├── Avatar.jsx
 │       └── PromptSuggestions.jsx
 ├── contexts/
 │   └── index.js
 ├── data/
 │   └── prompts.js
+├── hooks/
+│   ├── htmlAttributeStore.js
+│   ├── useCurrentUser.js # replace when auth is added
+│   ├── useDeleteConversation.js
+│   ├── useSidebar.js
+│   └── useTheme.js
 ├── lib/
 │   ├── data/
 │   │   └── conversations.js
@@ -123,7 +145,8 @@ cognition-x/
 │   └── Message.js
 ├── openspec/             # specs and change history (OpenSpec)
 ├── providers/
-│   └── ChatProvider.js
+│   ├── ChatProvider.js
+│   └── ShellProvider.js
 ├── styles/
 │   └── globals.css
 ├── utils/

@@ -1,54 +1,84 @@
 "use client";
 
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
-import { ChatContext } from "@/contexts";
-import { useContext } from "react";
+import { ChatContext, ShellContext } from "@/contexts";
+import { useContext, useState } from "react";
 import { useParams } from "next/navigation";
+import { useDeleteConversation } from "@/hooks/useDeleteConversation";
+import ConfirmDialog from "./ConfirmDialog";
+import ConversationMenu from "./ConversationMenu";
+import RenameInput from "./RenameInput";
 
 const Conversations = () => {
   const { conversations } = useContext(ChatContext);
+  const { requestDelete, dialogProps } = useDeleteConversation();
 
   return (
     <>
-      <div className="space-y-1">
-        <Link
-          href="/"
-          className="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span className="text-sm">Create Chat</span>
-        </Link>
-      </div>
-      <div className="pt-4">
-        <span className="text-gray-500 text-xs uppercase font-semibold">
-          Conversations
-        </span>
-        <div className="space-y-1  mt-3">
-          {conversations.map((conversation) => (
-            <Conversation key={conversation._id} conversation={conversation} />
-          ))}
-        </div>
-      </div>
+      <h2 className="px-3 pb-1 pt-3 text-xs font-medium text-fg-muted">
+        Recent
+      </h2>
+      <ul className="space-y-0.5">
+        {conversations.map((conversation) => (
+          <Conversation
+            key={conversation._id}
+            conversation={conversation}
+            onRequestDelete={requestDelete}
+          />
+        ))}
+      </ul>
+      <ConfirmDialog {...dialogProps} />
     </>
   );
 };
 
 export default Conversations;
 
-const Conversation = ({ conversation }) => {
+const Conversation = ({ conversation, onRequestDelete }) => {
   const { conversationId } = useParams();
+  const { onEdit } = useContext(ChatContext);
+  const { closeMobile } = useContext(ShellContext);
+  const [editing, setEditing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isActive = conversationId === conversation._id;
+
+  if (editing) {
+    return (
+      <li className="px-0.5 py-0.5">
+        <RenameInput
+          initialTitle={conversation.title}
+          onSave={(title) => onEdit(conversation._id, title)}
+          onDone={() => setEditing(false)}
+          className="h-8 w-full"
+        />
+      </li>
+    );
+  }
 
   return (
-    <Link
-      href={`/conversation/${conversation._id}`}
-      className={`flex items-center space-x-3 px-2 py-2 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer ${
-        conversationId === conversation._id && "bg-gray-800"
-      }`}
-    >
-      <span className="text-sm text-zinc-300 truncate max-w-[30ch]">
-        {conversation.title}
-      </span>
-    </Link>
+    <li className="group relative">
+      <Link
+        href={`/conversation/${conversation._id}`}
+        onClick={closeMobile}
+        aria-current={isActive ? "page" : undefined}
+        className={`flex h-9 items-center rounded-lg pl-3 pr-9 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+          isActive
+            ? "bg-surface-muted font-medium text-fg"
+            : "text-fg/85 hover:bg-surface-muted hover:text-fg"
+        }`}
+      >
+        <span className="truncate">{conversation.title}</span>
+      </Link>
+      <ConversationMenu
+        onRename={() => setEditing(true)}
+        onDelete={(opener) => onRequestDelete(conversation, opener)}
+        onOpenChange={setMenuOpen}
+        buttonClassName={`absolute right-1 top-1/2 -translate-y-1/2 ${
+          isActive || menuOpen
+            ? "opacity-100"
+            : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        }`}
+      />
+    </li>
   );
 };
