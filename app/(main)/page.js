@@ -2,6 +2,10 @@ import LogoMark from "@/components/common/LogoMark";
 import SidebarToggle from "@/components/common/SidebarToggle";
 import PromptSuggestions from "@/components/homepage/PromptSuggestions";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 const HomePage = () => {
   return (
     <>

@@ -3,6 +3,7 @@ import InlineScript from "@/components/common/InlineScript";
 import "@/styles/globals.css";
 import localFont from "next/font/local";
 import { connectToDB } from "@/lib/db";
+import { BRAND, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 const satoshi = localFont({
   src: [
@@ -36,9 +37,58 @@ const satoshi = localFont({
   variable: "--font-satoshi",
 });
 
+// Icons come from the file conventions in app/ (icon.svg, favicon.ico,
+// apple-icon.png) and the share image from app/opengraph-image.js.
 export const metadata = {
-  title: "CognitionX",
-  description: "Generate anything with ai",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "AI chat",
+    "AI assistant",
+    "chatbot",
+    "Google Gemini",
+    "CognitionX",
+  ],
+  category: "technology",
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  appleWebApp: {
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BRAND.background },
+    { media: "(prefers-color-scheme: dark)", color: BRAND.backgroundDark },
+  ],
+  colorScheme: "light dark",
 };
 
 // Runs before first paint (see the Next guide "preventing flash before
