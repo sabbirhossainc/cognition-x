@@ -84,16 +84,10 @@ const AiResponse = ({ message, alwaysShowActions }) => {
   );
 };
 
+/** Pending reply: the logo and a shimmering "Thinking" label (see globals.css). */
 const ThinkingIndicator = () => (
   <div className="flex items-center gap-3" role="status">
     <LogoMark size={28} />
-    <span className="flex items-center gap-1.5 text-sm text-fg-muted">
-      Thinking
-      <span className="flex gap-1" aria-hidden="true">
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-muted [animation-delay:-0.3s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-muted [animation-delay:-0.15s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-muted" />
-      </span>
-    </span>
+    <span className="text-shimmer text-[15px] font-medium">Thinking</span>
   </div>
 );

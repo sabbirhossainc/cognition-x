@@ -129,6 +129,42 @@
   --fade-bottom: 24px;
 }
 
+/* Pending-reply indicator: a highlight sweeps across muted text (the
+   "Thinking" label). Uses theme tokens, so it works in light and dark. Still
+   for reduced motion. */
+.text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--fg-muted) 0%,
+    var(--fg-muted) 35%,
+    var(--fg) 50%,
+    var(--fg-muted) 65%,
+    var(--fg-muted) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 2.2s linear infinite;
+}
+
+@keyframes text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer {
+    animation: none;
+    background: none;
+    color: var(--fg-muted);
+  }
+}
+
 * {
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }

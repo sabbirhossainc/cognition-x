@@ -59,7 +59,7 @@ const Composer = () => {
   };
 
   return (
-    <div className="shrink-0 px-4 pb-4 pt-2">
+    <div className="shrink-0 px-4 pb-2 pt-2">
       <div className="mx-auto w-full max-w-3xl">
         <div className="flex items-end gap-2 rounded-3xl border border-border bg-surface-raised py-2 pl-4 pr-2 shadow-sm transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/20">
           <textarea
@@ -83,10 +83,13 @@ const Composer = () => {
             <ArrowUp className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex min-h-5 items-center justify-end px-3 pt-1 text-xs text-fg-muted">
+        <div className="flex min-h-5 items-center gap-2 px-3 pt-1 text-xs text-fg-muted">
+          <p className="min-w-0 flex-1 truncate text-center">
+            CognitionX can make mistakes. Check important info.
+          </p>
           {showCounter && (
             <span
-              className={isTooLong ? "font-semibold text-danger" : undefined}
+              className={`shrink-0 ${isTooLong ? "font-semibold text-danger" : ""}`}
               aria-live="polite"
             >
               {message.length}/{MAX_CONTENT_LENGTH}
