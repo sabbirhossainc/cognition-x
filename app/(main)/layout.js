@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import GuestNotice from "@/components/auth/GuestNotice";
+import SignInErrorReporter from "@/components/auth/SignInErrorReporter";
 import ErrorNotice from "@/components/common/ErrorNotice";
 import InputArea from "@/components/common/InputArea";
 import Sidebar from "@/components/common/Sidebar";
@@ -13,9 +16,14 @@ export default async function Layout({ children }) {
         <main className="flex min-w-0 flex-1 flex-col">
           {children}
           <ErrorNotice />
+          <GuestNotice />
           <InputArea />
         </main>
       </div>
+      {/* Reads the query string, so it needs its own Suspense boundary. */}
+      <Suspense fallback={null}>
+        <SignInErrorReporter />
+      </Suspense>
     </ShellProvider>
   );
 }

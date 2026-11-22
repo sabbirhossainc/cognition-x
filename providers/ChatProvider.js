@@ -4,9 +4,13 @@ import axios from "axios";
 import { ChatContext } from "@/contexts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { selectGuestHistory } from "@/utils/guestHistory";
 
 // Pending-send target while the conversation for a new chat is being created.
 const NEW_CONVERSATION = "new";
+// Pending-send target of a guest thread; each discarded thread gets a new id.
+const guestTarget = (id) => `guest:${id}`;
 
 const SEND_FAILED =
   "Couldn't send your message. Check your connection and try again.";
@@ -25,6 +29,9 @@ const ChatProvider = ({ children }) => {
   const router = useRouter();
   const { conversationId } = useParams();
   const currentId = conversationId ?? null;
+  // Signed out, nothing is fetched or stored: chats happen in the guest
+  // thread on the home page (POST /api/chat).
+  const isSignedIn = useCurrentUser().user !== null;
 
   // Stored messages of the open conversation, exactly as the server returns them.
   const [messages, setMessages] = useState([]);
@@ -38,6 +45,11 @@ const ChatProvider = ({ children }) => {
   // The conversation `messages` belong to. When the route changes, the old
   // conversation's messages are cleared during render, before they can show.
   const [messagesFor, setMessagesFor] = useState(currentId);
+  // The guest thread: completed exchanges only, kept in memory in this tab.
+  const [guestThread, setGuestThread] = useState([]);
+  // Which guest thread is current. "New chat" discards the thread by moving
+  // to a new id, so a reply for the old one is dropped when it arrives.
+  const [guestId, setGuestId] = useState(0);
   if (messagesFor !== currentId) {
     setMessagesFor(currentId);
     setMessages([]);
@@ -45,6 +57,7 @@ const ChatProvider = ({ children }) => {
 
   // Read inside async callbacks, where state from the closure may be stale.
   const currentIdRef = useRef(currentId);
+  const guestIdRef = useRef(guestId);
   const isSendingRef = useRef(false);
   const fetchSeqRef = useRef(0);
   const pendingSeqRef = useRef(0);
@@ -91,17 +104,87 @@ const ChatProvider = ({ children }) => {
   useEffect(() => {
     // State is only set after the request resolves, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchConversations();
-  }, [fetchConversations]);
+    if (isSignedIn) fetchConversations();
+  }, [isSignedIn, fetchConversations]);
 
   useEffect(() => {
     currentIdRef.current = currentId;
     // State is only set after the request resolves, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (currentId) fetchMessages(currentId);
-  }, [currentId, fetchMessages]);
+    if (currentId && isSignedIn) fetchMessages(currentId);
+  }, [currentId, isSignedIn, fetchMessages]);
+
+  /**
+   * Guest send: the reply comes from POST /api/chat with the thread's recent
+   * turns as context, and nothing is stored. The exchange is appended only if
+   * its thread is still the current one.
+   */
+  const handleGuestSend = async (content) => {
+    if (isSendingRef.current) {
+      return { ok: false, error: "A message is already being sent" };
+    }
+    isSendingRef.current = true;
+    setError(null);
+
+    const threadId = guestIdRef.current;
+    const isCurrentThread = () => guestIdRef.current === threadId;
+    const tempId = `pending-${++pendingSeqRef.current}`;
+    const optimistic = {
+      _id: tempId,
+      conversationId: guestTarget(threadId),
+      role: "user",
+      content,
+      createdAt: new Date().toISOString(),
+      pending: true,
+    };
+    setPendingMessage(optimistic);
+
+    try {
+      const { data: reply } = await axios.post("/api/chat", {
+        history: selectGuestHistory(guestThread),
+        content,
+      });
+
+      if (isCurrentThread()) {
+        setGuestThread((prev) => [
+          ...prev,
+          { ...optimistic, _id: `guest-${tempId}-user`, pending: false },
+          {
+            _id: `guest-${tempId}-model`,
+            conversationId: optimistic.conversationId,
+            role: "model",
+            content: reply.content,
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      }
+      return { ok: true };
+    } catch (err) {
+      console.error("Error sending guest message:", err);
+      const message = getErrorMessage(err, SEND_FAILED);
+      // A failure for a discarded thread has nothing left to restore.
+      if (isCurrentThread()) {
+        setRestoredDraft({ content });
+        showError(message);
+      }
+      return { ok: false, error: message };
+    } finally {
+      setPendingMessage((prev) => (prev?._id === tempId ? null : prev));
+      isSendingRef.current = false;
+    }
+  };
+
+  /** "New chat": for guests, discards the guest thread (the link alone does nothing on /). */
+  const startNewChat = useCallback(() => {
+    if (isSignedIn) return;
+    guestIdRef.current += 1;
+    setGuestId(guestIdRef.current);
+    setGuestThread([]);
+  }, [isSignedIn]);
 
   const handleSendMessage = async (content) => {
+    if (!isSignedIn) return handleGuestSend(content);
+
     if (isSendingRef.current) {
       return { ok: false, error: "A message is already being sent" };
     }
@@ -207,17 +290,25 @@ const ChatProvider = ({ children }) => {
     }
   };
 
-  // The pending message belongs to one conversation and only shows there.
-  const isLoading =
-    currentId !== null && pendingMessage?.conversationId === currentId;
+  // Signed out on the home page, the view is the guest thread.
+  const viewingGuest = !isSignedIn && currentId === null;
+  const viewMessages = viewingGuest ? guestThread : messages;
+
+  // The pending message belongs to one conversation (or guest thread) and
+  // only shows there.
+  const isLoading = viewingGuest
+    ? pendingMessage?.conversationId === guestTarget(guestId)
+    : currentId !== null && pendingMessage?.conversationId === currentId;
 
   const value = {
-    messages: isLoading ? [...messages, pendingMessage] : messages,
+    messages: isLoading ? [...viewMessages, pendingMessage] : viewMessages,
     isLoading,
     isSending: pendingMessage !== null,
     conversations,
     error,
+    showError,
     dismissError,
+    startNewChat,
     restoredDraft,
     onSend: (content) => handleSendMessage(content),
     onEdit: (id, title) => handleEditConversation(id, title),

@@ -9,4 +9,10 @@ const ShellContext = createContext({
   closeMobile: () => {},
 });
 
-export { ChatContext, ShellContext };
+/**
+ * The signed-in user's display fields ({ name, email, image }) or null, read
+ * on the server per request; see providers/AuthProvider.js.
+ */
+const AuthContext = createContext(null);
+
+export { AuthContext, ChatContext, ShellContext };

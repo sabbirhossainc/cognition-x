@@ -1,8 +1,10 @@
+import AuthProvider from "@/providers/AuthProvider";
 import ChatProvider from "@/providers/ChatProvider";
 import InlineScript from "@/components/common/InlineScript";
 import "@/styles/globals.css";
 import localFont from "next/font/local";
 import { connectToDB } from "@/lib/db";
+import { getCurrentUser } from "@/lib/session";
 import { BRAND, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 const satoshi = localFont({
@@ -98,6 +100,15 @@ const shellScript = `(function(){var d=document.documentElement,t=null;try{t=loc
 
 export default async function RootLayout({ children }) {
   await connectToDB();
+  // Read from the request cookies, so every page renders per request and the
+  // first paint already shows the right user. Only display fields reach the
+  // client.
+  const sessionUser = await getCurrentUser();
+  const user = sessionUser && {
+    name: sessionUser.name,
+    email: sessionUser.email,
+    image: sessionUser.image,
+  };
 
   return (
     // The head script sets data-* attributes the server didn't render.
@@ -106,7 +117,9 @@ export default async function RootLayout({ children }) {
         <InlineScript html={shellScript} />
       </head>
       <body className={`font-satoshi antialiased`}>
-        <ChatProvider>{children}</ChatProvider>
+        <AuthProvider user={user}>
+          <ChatProvider>{children}</ChatProvider>
+        </AuthProvider>
       </body>
     </html>
   );

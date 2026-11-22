@@ -1,16 +1,21 @@
 "use client";
 
+import { useContext } from "react";
+import { AuthContext } from "@/contexts";
+
 /**
  * The signed-in user, for display only.
  *
- * Contract (keep it when auth is added):
+ * Contract:
  *   user:   { name: string, email?: string, image?: string } | null
  *   status: "authenticated" | "unauthenticated" | "loading"
  *
- * There is no authentication yet, so this always reports a guest. The
- * `add-auth` change (Google sign-in) should reimplement this hook, for example
- * on top of its session hook, without changing callers such as UserBadge.
+ * Backed by the session the root layout reads on the server (see
+ * providers/AuthProvider.js), so it is correct on first paint and never
+ * reports "loading". Server code must use getCurrentUser() from
+ * lib/session.js instead; this value is not proof of identity.
  */
 export function useCurrentUser() {
-  return { user: null, status: "unauthenticated" };
+  const user = useContext(AuthContext);
+  return { user, status: user ? "authenticated" : "unauthenticated" };
 }

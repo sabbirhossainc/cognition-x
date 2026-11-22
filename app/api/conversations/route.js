@@ -1,12 +1,24 @@
 import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/db";
-import { jsonError, parseTitle, readJson, MAX_TITLE_LENGTH } from "@/lib/api";
+import {
+  jsonError,
+  parseTitle,
+  readJson,
+  unauthorized,
+  MAX_TITLE_LENGTH,
+} from "@/lib/api";
+import { getCurrentUser } from "@/lib/session";
 import Conversation from "@/models/Conversation";
 
 export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   try {
     await connectToDB();
-    const conversations = await Conversation.find().sort({ updatedAt: -1 });
+    const conversations = await Conversation.find({ userId: user.id }).sort({
+      updatedAt: -1,
+    });
     return NextResponse.json(conversations);
   } catch (error) {
     console.error("Error fetching conversations:", error);
@@ -15,6 +27,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   const body = await readJson(request);
   const title = parseTitle(body?.title);
   if (!title) {
@@ -26,7 +41,11 @@ export async function POST(request) {
 
   try {
     await connectToDB();
-    const newConversation = await Conversation.create({ title });
+    // The owner comes from the session; any userId in the body is ignored.
+    const newConversation = await Conversation.create({
+      title,
+      userId: user.id,
+    });
     return NextResponse.json(newConversation, { status: 201 });
   } catch (error) {
     console.error("Error creating conversation:", error);

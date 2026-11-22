@@ -4,8 +4,19 @@ import { ChatContext } from "@/contexts";
 import { COUNTER_THRESHOLD, MAX_CONTENT_LENGTH } from "@/lib/limits";
 import { ArrowUp } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
+import { useParams } from "next/navigation";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
+// Signed out, a conversation route shows a sign-in prompt, so there is
+// nothing to send to there.
 const InputArea = () => {
+  const { user } = useCurrentUser();
+  const { conversationId } = useParams();
+  if (!user && conversationId) return null;
+  return <Composer />;
+};
+
+const Composer = () => {
   const textareaRef = useRef(null);
 
   const { onSend, isSending, restoredDraft } = useContext(ChatContext);

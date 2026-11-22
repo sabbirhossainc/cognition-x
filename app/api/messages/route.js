@@ -6,12 +6,17 @@ import {
   parseContent,
   parseObjectId,
   readJson,
+  unauthorized,
   MAX_CONTENT_LENGTH,
 } from "@/lib/api";
+import { getCurrentUser } from "@/lib/session";
 import Conversation from "@/models/Conversation";
 import Message from "@/models/Message";
 
 export async function POST(request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   // Any client-supplied `role` is ignored: submitted messages are always "user".
   const body = await readJson(request);
 
@@ -29,7 +34,9 @@ export async function POST(request) {
   try {
     await connectToDB();
 
-    if (!(await Conversation.exists({ _id: conversationId }))) {
+    // Owner-scoped: another user's conversation is "not found" too, and
+    // Gemini is never called for it.
+    if (!(await Conversation.exists({ _id: conversationId, userId: user.id }))) {
       return jsonError(404, "Conversation not found");
     }
 
@@ -60,9 +67,10 @@ export async function POST(request) {
       createdAt: new Date(userMessage.createdAt.getTime() + 1),
     });
 
-    await Conversation.findByIdAndUpdate(conversationId, {
-      updatedAt: new Date(),
-    });
+    await Conversation.updateOne(
+      { _id: conversationId, userId: user.id },
+      { updatedAt: new Date() }
+    );
 
     return NextResponse.json(aiMessage, { status: 201 });
   } catch (error) {

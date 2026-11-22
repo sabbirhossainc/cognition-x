@@ -5,21 +5,27 @@ import {
   parseObjectId,
   parseTitle,
   readJson,
+  unauthorized,
   MAX_TITLE_LENGTH,
 } from "@/lib/api";
 import { getConversationWithMessages } from "@/lib/data/conversations";
+import { getCurrentUser } from "@/lib/session";
 import Conversation from "@/models/Conversation";
 import Message from "@/models/Message";
 
 const INVALID_ID = "Invalid conversation id";
+// Also the answer for another user's conversation, so ownership never leaks.
 const NOT_FOUND = "Conversation not found";
 
 export async function GET(request, { params }) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   const { id } = await params;
   if (!parseObjectId(id)) return jsonError(400, INVALID_ID);
 
   try {
-    const result = await getConversationWithMessages(id);
+    const result = await getConversationWithMessages(id, user.id);
     if (!result) return jsonError(404, NOT_FOUND);
 
     return NextResponse.json(result);
@@ -30,6 +36,9 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   const id = parseObjectId((await params).id);
   if (!id) return jsonError(400, INVALID_ID);
 
@@ -44,8 +53,8 @@ export async function PUT(request, { params }) {
 
   try {
     await connectToDB();
-    const updatedConversation = await Conversation.findByIdAndUpdate(
-      id,
+    const updatedConversation = await Conversation.findOneAndUpdate(
+      { _id: id, userId: user.id },
       { title },
       { returnDocument: "after", runValidators: true }
     );
@@ -59,12 +68,20 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   const id = parseObjectId((await params).id);
   if (!id) return jsonError(400, INVALID_ID);
 
   try {
     await connectToDB();
-    const deleted = await Conversation.findByIdAndDelete(id);
+    // Messages are only deleted once the conversation is known to be the
+    // caller's.
+    const deleted = await Conversation.findOneAndDelete({
+      _id: id,
+      userId: user.id,
+    });
     if (!deleted) return jsonError(404, NOT_FOUND);
 
     await Message.deleteMany({ conversationId: id });
